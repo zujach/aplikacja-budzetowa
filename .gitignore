@@ -1,0 +1,21 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Maven
+backend/target/
+
+# Node / React
+node_modules/
+dist/
+
+# Logi
+*.log
+
+# Pliki środowiskowe
+.env
+.env.*
+
+# System
+.DS_Store
+Thumbs.db
