@@ -1,8 +1,14 @@
 import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import api from "../serwisy/api";
+import "./StronaGlowna.css";
 
 function StronaGlowna() {
+    const location = useLocation();
+    const navigate = useNavigate();
+    const nowaRejestracja = location.state?.nowaRejestracja === true;
 
+    const [aktywnyWidok, setAktywnyWidok] = useState("Budżet");
     const [budzet, setBudzet] = useState(null);
     const [pokazOkienkoBudzetu, setPokazOkienkoBudzetu] = useState(false);
     const [kwota, setKwota] = useState("");
@@ -19,6 +25,8 @@ function StronaGlowna() {
     const [idKategorii, setIdKategorii] = useState("");
     const [idMetodyPlatnosci, setIdMetodyPlatnosci] = useState("");
     const [edytowanaTransakcja, setEdytowanaTransakcja] = useState(null);
+    const [sumaWydatkow, setSumaWydatkow] = useState(0);
+    const [pokazDodawanieWydatku, setPokazDodawanieWydatku] = useState(false);
 
 
     useEffect(() => {
@@ -29,20 +37,18 @@ function StronaGlowna() {
                 setBudzet(odpowiedz.data);
 
             } catch (blad) {
-
                 if (blad.response?.status === 404) {
+                    setKwota("");
+                    setKomunikat("");
                     setPokazOkienkoBudzetu(true);
                 } else {
-                    console.error(
-                        "Błąd podczas pobierania budżetu:",
-                        blad
-                    );
+                    console.error("Błąd podczas pobierania budżetu:", blad);
                 }
             }
         };
 
         pobierzBudzet();
-    }, []);
+    }, [nowaRejestracja, navigate, location.pathname]);
 
     useEffect(() => {
         const pobierzKategorie = async () => {
@@ -94,6 +100,34 @@ function StronaGlowna() {
 
         pobierzTransakcje();
     }, []);
+
+    useEffect(() => {
+        const dzisiaj = new Date();
+
+        const miesiac = dzisiaj.getMonth();
+        const rok = dzisiaj.getFullYear();
+
+        const suma = transakcje
+            .filter((transakcja) => {
+                if (transakcja.typ !== "WYDATEK") {
+                    return false;
+                }
+
+                const data = new Date(transakcja.dataTransakcji);
+
+                return (
+                    data.getMonth() === miesiac &&
+                    data.getFullYear() === rok
+                );
+            })
+            .reduce(
+                (suma, transakcja) =>
+                    suma + Number(transakcja.kwota),
+                0
+            );
+
+        setSumaWydatkow(suma);
+    }, [transakcje]);
 
     const otworzEdycjeBudzetu = () => {
         setKwota(budzet.kwota);
@@ -153,6 +187,7 @@ function StronaGlowna() {
 
             setNazwaKategorii("");
             setTypKategorii("WYDATEK");
+            setPokazDodawanieWydatku(false);
 
         } catch (blad) {
             console.error(
@@ -296,29 +331,322 @@ function StronaGlowna() {
         }
     };
 
+    const kwotaBudzetu = Number(budzet?.kwota ?? 0);
+    const pozostalo = kwotaBudzetu - sumaWydatkow;
+
+    const procentPozostaly = kwotaBudzetu > 0
+        ? Math.max(0, Math.min(100, (pozostalo / kwotaBudzetu) * 100))
+        : 0;
+
+    const dzisiaj = new Date();
+
+    const dzisiajData = [
+        dzisiaj.getFullYear(),
+        String(dzisiaj.getMonth() + 1).padStart(2, "0"),
+        String(dzisiaj.getDate()).padStart(2, "0")
+    ].join("-");
+
+    const sumaDzisiejszychWydatkow = transakcje
+        .filter((transakcja) => {
+            if (transakcja.typ !== "WYDATEK") return false;
+
+            const data = new Date(transakcja.dataTransakcji);
+
+            return (
+                data.getDate() === dzisiaj.getDate() &&
+                data.getMonth() === dzisiaj.getMonth() &&
+                data.getFullYear() === dzisiaj.getFullYear()
+            );
+        })
+        .reduce((suma, transakcja) => suma + Number(transakcja.kwota), 0);
+
     return (
-        <div>
-            <h1>Mój budżet</h1>
+        <div className="strona-glowna">
+            <aside className="panel-boczny">
+                <h1 className="logo-aplikacji">MÓJ BUDŻET</h1>
 
-            <p>
-                Witaj w aplikacji do zarządzania budżetem.
-            </p>
-
-            {budzet && (
-                <div>
-                    <h2>Twój budżet</h2>
-
-                    <p>
-                        Budżet: {budzet.kwota} zł
-                    </p>
-
-                    <button onClick={otworzEdycjeBudzetu}>
-                        Zmień budżet
-                    </button>
+                <div className="nazwa-uzytkownika">
+                    Twój panel finansowy
                 </div>
-            )}
 
-            {kategorie.map((kategoria) => (
+                <nav className="menu-boczne">
+                    {[
+                        "Budżet",
+                        "Kalendarz",
+                        "Statystyki",
+                        "Kategorie",
+                        "Płatności cykliczne"
+                    ].map((widok) => (
+                        <button
+                            key={widok}
+                            type="button"
+                            className={`menu-przycisk ${
+                                aktywnyWidok === widok ? "aktywny" : ""
+                            }`}
+                            onClick={() => setAktywnyWidok(widok)}
+                        >
+                            {widok}
+                        </button>
+                    ))}
+                </nav>
+            </aside>
+
+            <main className="glowna-zawartosc">
+                <h1 className="naglowek-strony">Mój budżet</h1>
+
+
+                {budzet && (
+                    <section className="karta-budzetu">
+                        <h2>Twój budżet na ten miesiąc</h2>
+
+                        <p className="opis-budzetu">Pozostało Ci do wykorzystania</p>
+
+                        <div className="kwota-budzetu">
+                            <span className="kwota-pozostala">
+                                {pozostalo.toLocaleString("pl-PL", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                })} zł
+                            </span>
+
+                                            <span className="kwota-calkowita">
+                                / {kwotaBudzetu.toLocaleString("pl-PL", {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                            })} zł
+                            </span>
+                        </div>
+
+                        <div className="pasek-budzetu">
+                            <div
+                                className="pasek-budzetu-wypelnienie"
+                                style={{ width: `${procentPozostaly}%` }}
+                            />
+                        </div>
+
+                        <div className="podsumowanie-budzetu">
+                            <span>
+                                Wydano: <strong className="kwota-wydana">
+                                    {sumaWydatkow.toFixed(2)} zł
+                                </strong>
+                            </span>
+                        </div>
+                    </section>
+                )}
+
+                <section className="sekcja-panelu">
+                    <h2>Suma dzisiejszych wydatków</h2>
+
+                    <div className="kwota-pozostala">
+                        {sumaDzisiejszychWydatkow.toLocaleString("pl-PL", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        })} zł
+                    </div>
+                </section>
+
+                <section className="sekcja-panelu">
+
+                    <div className="naglowek-wydatkow">
+                        <h2>Dzisiejsze wydatki</h2>
+                        <button
+                            type="button"
+                            className="przycisk-dodaj"
+                            onClick={() => {
+                                setTypTransakcji("WYDATEK");
+                                setDataTransakcji(dzisiajData);
+                                setKwotaTransakcji("");
+                                setOpisTransakcji("");
+                                setIdKategorii("");
+                                setIdMetodyPlatnosci("");
+                                setEdytowanaTransakcja(null);
+                                setKomunikat("");
+                                setPokazDodawanieWydatku(true);
+                            }}
+                        >
+                            + Dodaj
+                        </button>
+                    </div>
+
+
+                    {transakcje.filter(
+                        (transakcja) => transakcja.dataTransakcji === dzisiajData
+                    ).length === 0 ? (
+                        <p>Brak transakcji z dzisiejszego dnia.</p>
+                    ) : (
+                        <div style={{ overflowX: "auto" }}>
+                            <table className="tabela-transakcji">
+                                <thead>
+                                <tr>
+                                    <th>Typ</th>
+                                    <th>Opis</th>
+                                    <th>Kategoria</th>
+                                    <th>Płatność</th>
+                                    <th>Kwota</th>
+                                    <th>Akcje</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {transakcje
+                                    .filter(
+                                        (transakcja) =>
+                                            transakcja.dataTransakcji === dzisiajData
+                                    )
+                                    .map((transakcja) => (
+                                        <tr key={transakcja.id}>
+                                            <td>
+                                                {transakcja.typ === "WYDATEK"
+                                                    ? "Wydatek"
+                                                    : "Dochód"}
+                                            </td>
+                                            <td>{transakcja.opis || "—"}</td>
+                                            <td>
+                                                {kategorie.find(
+                                                    (kategoria) =>
+                                                        kategoria.id === transakcja.idKategorii
+                                                )?.nazwa || "—"}
+                                            </td>
+                                            <td>
+                                                {metodyPlatnosci.find(
+                                                    (metoda) =>
+                                                        metoda.id === transakcja.idMetodyPlatnosci
+                                                )?.nazwa || "—"}
+                                            </td>
+                                            <td>
+                                                {Number(transakcja.kwota).toLocaleString(
+                                                    "pl-PL",
+                                                    {
+                                                        minimumFractionDigits: 2,
+                                                        maximumFractionDigits: 2
+                                                    }
+                                                )} zł
+                                            </td>
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        rozpocznijEdycjeTransakcji(transakcja)
+                                                    }
+                                                >
+                                                    Edytuj
+                                                </button>
+                                                {" "}
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        obsluzUsuniecieTransakcji(transakcja.id)
+                                                    }
+                                                >
+                                                    Usuń
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </section>
+
+
+                {pokazDodawanieWydatku && (
+                    <div className="tlo-okienka" onClick={() => setPokazDodawanieWydatku(false)}>
+                        <div
+                            className="okienko-wydatku"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <h2>Dodaj wydatek</h2>
+
+                            <form onSubmit={obsluzDodanieTransakcji}>
+                                <div>
+                                    <label htmlFor="kwotaNowegoWydatku">Kwota (zł)</label>
+                                    <input
+                                        id="kwotaNowegoWydatku"
+                                        type="number"
+                                        min="0.01"
+                                        step="0.01"
+                                        value={kwotaTransakcji}
+                                        onChange={(e) => setKwotaTransakcji(e.target.value)}
+                                        required
+                                    />
+                                </div>
+
+                                <div>
+                                    <label htmlFor="dataNowegoWydatku">Data</label>
+                                    <input
+                                        id="dataNowegoWydatku"
+                                        type="date"
+                                        value={dataTransakcji}
+                                        onChange={(e) => setDataTransakcji(e.target.value)}
+                                        required
+                                    />
+                                </div>
+
+                                <div>
+                                    <label htmlFor="kategoriaNowegoWydatku">Kategoria</label>
+                                    <select
+                                        id="kategoriaNowegoWydatku"
+                                        value={idKategorii}
+                                        onChange={(e) => setIdKategorii(e.target.value)}
+                                        required
+                                    >
+                                        <option value="">Wybierz kategorię</option>
+                                        {kategorie
+                                            .filter((kategoria) => kategoria.typ === "WYDATEK")
+                                            .map((kategoria) => (
+                                                <option key={kategoria.id} value={kategoria.id}>
+                                                    {kategoria.nazwa}
+                                                </option>
+                                            ))}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label htmlFor="metodaNowegoWydatku">Metoda płatności</label>
+                                    <select
+                                        id="metodaNowegoWydatku"
+                                        value={idMetodyPlatnosci}
+                                        onChange={(e) => setIdMetodyPlatnosci(e.target.value)}
+                                    >
+                                        <option value="">Nie wybrano</option>
+                                        {metodyPlatnosci.map((metoda) => (
+                                            <option key={metoda.id} value={metoda.id}>
+                                                {metoda.nazwa}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label htmlFor="opisNowegoWydatku">Opis (opcjonalnie)</label>
+                                    <input
+                                        id="opisNowegoWydatku"
+                                        type="text"
+                                        value={opisTransakcji}
+                                        onChange={(e) => setOpisTransakcji(e.target.value)}
+                                    />
+                                </div>
+
+                                {komunikat && <p className="komunikat">{komunikat}</p>}
+
+                                <div className="przyciski-okienka">
+                                    <button type="submit">Zapisz wydatek</button>
+                                    <button
+                                        type="button"
+                                        className="przycisk-anuluj"
+                                        onClick={() => setPokazDodawanieWydatku(false)}
+                                    >
+                                        Anuluj
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                )}
+
+
+
+                {kategorie.map((kategoria) => (
                  <li key={kategoria.id}>
                      {kategoria.nazwa} ({kategoria.typ})
 
@@ -388,18 +716,18 @@ function StronaGlowna() {
             )}
 
             {pokazOkienkoBudzetu && (
-                <div>
+                <div className="modal-budzet-tlo">
+                    <div className="modal-budzet">
                     <h2>
                         {budzet
                             ? "Zmień budżet"
-                            : "Ustaw swój budżet"}
+                            : "Witaj w aplikacji!"}
                     </h2>
 
                     {!budzet && (
                         <p>
-                            To Twój pierwszy budżet.
-                            Podaj kwotę, którą chcesz przeznaczyć
-                            na ten miesiąc.
+                            Ustal swój budżet na ten miesiąc i zacznijmy korzystać
+                            z aplikacji!
                         </p>
                     )}
 
@@ -439,20 +767,10 @@ function StronaGlowna() {
                         )}
 
                     </form>
+                    </div>
                 </div>
             )}
 
-        <div>
-            <h2>Metody płatności</h2>
-
-            <ul>
-                {metodyPlatnosci.map((metoda) => (
-                    <li key={metoda.id}>
-                        {metoda.nazwa}
-                    </li>
-                ))}
-            </ul>
-        </div>
 
         <div>
             <h2>
@@ -617,75 +935,7 @@ function StronaGlowna() {
             </form>
         </div>
 
-        <div>
-            <h2>Moje transakcje</h2>
-
-            {transakcje.length === 0 ? (
-                <p>Nie masz jeszcze żadnych transakcji.</p>
-            ) : (
-                <ul>
-                    {transakcje.map((transakcja) => (
-                        <li key={transakcja.id}>
-                            <div>
-                                <strong>
-                                    {transakcja.opis || "Brak opisu"}
-                                </strong>
-                            </div>
-
-                            <div>
-                                Kwota: {transakcja.kwota} zł
-                            </div>
-
-                            <div>
-                                Typ: {transakcja.typ}
-                            </div>
-
-                            <div>
-                                Data: {transakcja.dataTransakcji}
-                            </div>
-
-                            <div>
-                                Kategoria: {
-                                    kategorie.find(
-                                        (kategoria) =>
-                                            kategoria.id === transakcja.idKategorii
-                                    )?.nazwa || "Brak kategorii"
-                                }
-                            </div>
-
-                            <div>
-                                Płatność: {
-                                    metodyPlatnosci.find(
-                                        (metoda) =>
-                                            metoda.id === transakcja.idMetodyPlatnosci
-                                    )?.nazwa || "Brak metody płatności"
-                                }
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    rozpocznijEdycjeTransakcji(transakcja)
-                                }
-                            >
-                                Edytuj
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    obsluzUsuniecieTransakcji(transakcja.id)
-                                }
-                            >
-                                Usuń
-                            </button>
-
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </div>
-
+            </main>
         </div>
     );
 }

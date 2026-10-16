@@ -8,4 +8,6 @@ import java.util.Optional;
 public interface UzytkownikRepository extends JpaRepository<Uzytkownik, Long> {
 
     Optional<Uzytkownik> findByNazwaUzytkownika(String nazwaUzytkownika);
+
+    Optional<Uzytkownik> findByEmail(String email);
 }

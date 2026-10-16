@@ -1,6 +1,8 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../serwisy/api";
+import "./Logowanie.css";
 
 function Logowanie() {
     const navigate = useNavigate();
@@ -24,7 +26,6 @@ function Logowanie() {
 
             setKomunikat(odpowiedz.data);
             navigate("/strona-glowna");
-
         } catch (blad) {
             console.error("Błąd podczas logowania:", blad);
 
@@ -37,43 +38,73 @@ function Logowanie() {
     };
 
     return (
-        <div>
-            <h1>Logowanie</h1>
+        <main className="strona-logowania">
+            <section className="karta-logowania">
+                <h1>Witaj w aplikacji!</h1>
+                <p className="opis-logowania">
+                    Zaloguj się i miej swoje finanse pod kontrolą.
+                </p>
 
-            <form onSubmit={obsluzLogowanie}>
-                <div>
-                    <label htmlFor="nazwaUzytkownika">
-                        Nazwa użytkownika
-                    </label>
-                    <input
-                        type="text"
-                        id="nazwaUzytkownika"
-                        name="nazwaUzytkownika"
-                        value={nazwaUzytkownika}
-                        onChange={(e) => setNazwaUzytkownika(e.target.value)}
-                    />
-                </div>
+                <form
+                    className="formularz-logowania"
+                    onSubmit={obsluzLogowanie}
+                >
+                    <div className="pole-logowania">
+                        <label htmlFor="nazwaUzytkownika">
+                            Nazwa użytkownika
+                        </label>
+                        <input
+                            type="text"
+                            id="nazwaUzytkownika"
+                            name="nazwaUzytkownika"
+                            autoComplete="username"
+                            value={nazwaUzytkownika}
+                            onChange={(e) =>
+                                setNazwaUzytkownika(e.target.value)
+                            }
+                            required
+                        />
+                    </div>
 
-                <div>
-                    <label htmlFor="haslo">
-                        Hasło
-                    </label>
-                    <input
-                        type="password"
-                        id="haslo"
-                        name="haslo"
-                        value={haslo}
-                        onChange={(e) => setHaslo(e.target.value)}
-                    />
-                </div>
+                    <div className="pole-logowania">
+                        <label htmlFor="haslo">Hasło</label>
+                        <input
+                            type="password"
+                            id="haslo"
+                            name="haslo"
+                            autoComplete="current-password"
+                            value={haslo}
+                            onChange={(e) => setHaslo(e.target.value)}
+                            required
+                        />
+                    </div>
 
-                <button type="submit">
-                    Zaloguj się
-                </button>
-            </form>
+                    {komunikat && (
+                        <p className="komunikat-logowania" role="alert">
+                            {komunikat}
+                        </p>
+                    )}
 
-            {komunikat && <p>{komunikat}</p>}
-        </div>
+                    <button type="submit" className="przycisk-logowania">
+                        Zaloguj się
+                    </button>
+
+                    <p className="separator-logowania">lub</p>
+
+                    <button
+                        type="button"
+                        className="przycisk-rejestracji-logowanie"
+                        onClick={() => navigate("/rejestracja")}
+                    >
+                        Utwórz konto
+                    </button>
+                </form>
+
+                <p className="stopka-logowania">
+                    Twoje finanse. Większa kontrola. Spokojniejsza głowa.
+                </p>
+            </section>
+        </main>
     );
 }
 

@@ -24,6 +24,26 @@ public class UzytkownikController {
         return "Backend działa poprawnie!";
     }
 
+    @GetMapping("/sprawdz-nazwe")
+    public ResponseEntity<Boolean> sprawdzNazwe(
+            @RequestParam String nazwaUzytkownika) {
+
+        boolean zajeta = uzytkownikService
+                .znajdzPoNazwieUzytkownika(nazwaUzytkownika)
+                .isPresent();
+
+        return ResponseEntity.ok(zajeta);
+    }
+
+    @GetMapping("/sprawdz-email")
+    public ResponseEntity<Boolean> sprawdzEmail(
+            @RequestParam String email) {
+
+        boolean zajety = uzytkownikService.czyEmailZajety(email);
+
+        return ResponseEntity.ok(zajety);
+    }
+
     @PostMapping("/rejestracja")
     public String rejestracja(@RequestBody UzytkownikDTO dto) {
         uzytkownikService.zarejestruj(dto);

@@ -23,7 +23,9 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/uzytkownicy/test",
                                 "/api/uzytkownicy/rejestracja",
-                                "/api/uzytkownicy/logowanie"
+                                "/api/uzytkownicy/logowanie",
+                                "/api/uzytkownicy/sprawdz-nazwe",
+                                "/api/uzytkownicy/sprawdz-email"
                         ).permitAll()
                         .anyRequest().authenticated()
                 );

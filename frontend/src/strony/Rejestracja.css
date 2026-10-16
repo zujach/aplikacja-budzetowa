@@ -1,0 +1,117 @@
+@import url('https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;500;600;700&display=swap');
+
+.strona-rejestracji {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 32px 20px;
+    background: linear-gradient(135deg, #d0eeff 0%, #a6b6ff 100%);
+    font-family: 'Josefin Sans', sans-serif;
+    color: #202d3a;
+}
+
+.strona-rejestracji *,
+.strona-rejestracji *::before,
+.strona-rejestracji *::after {
+    box-sizing: border-box;
+}
+
+.karta-rejestracji {
+    width: 100%;
+    max-width: 480px;
+    padding: 40px;
+    border: 1px solid rgb(255 255 255 / 70%);
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 20px 60px rgb(48 75 160 / 15%);
+}
+
+.karta-rejestracji h1 {
+    margin: 0 0 10px;
+    color: #5170ff;
+    font-size: 32px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.opis-rejestracji {
+    margin: 0 0 26px;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.formularz-rejestracji > div {
+    margin-bottom: 18px;
+}
+
+.formularz-rejestracji label {
+    display: block;
+    margin-bottom: 8px;
+    color: #35446b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.formularz-rejestracji input {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 14px;
+    border: 1.5px solid #dbe4ff;
+    border-radius: 11px;
+    outline: none;
+    background: #f5f8ff;
+    color: #202d3a;
+    font-family: inherit;
+    font-size: 14px;
+    box-shadow: 0 3px 10px rgb(81 112 255 / 5%);
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.formularz-rejestracji input:focus {
+    border-color: #5170ff;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgb(81 112 255 / 13%);
+}
+
+.przycisk-rejestracji {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 4px;
+    padding: 12px;
+    border: none;
+    border-radius: 11px;
+    background: #5170ff;
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 7px 18px rgb(81 112 255 / 22%);
+    transition: background 0.2s, transform 0.2s;
+}
+
+.przycisk-rejestracji:hover {
+    background: #3d59e8;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 520px) {
+    .karta-rejestracji {
+        padding: 28px 22px;
+    }
+
+    .karta-rejestracji h1 {
+        font-size: 28px;
+    }
+}
+
+.blad-pola {
+    margin-top: 6px;
+    color: #d93025;
+    font-size: 13px;
+}

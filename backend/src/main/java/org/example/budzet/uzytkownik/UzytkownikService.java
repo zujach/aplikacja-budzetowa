@@ -23,6 +23,10 @@ public class UzytkownikService {
         return uzytkownikRepository.findByNazwaUzytkownika(nazwaUzytkownika);
     }
 
+    public boolean czyEmailZajety(String email) {
+        return uzytkownikRepository.findByEmail(email).isPresent();
+    }
+
     public boolean sprawdzDaneLogowania(String nazwaUzytkownika, String haslo) {
 
         Optional<Uzytkownik> znalezionyUzytkownik =
