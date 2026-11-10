@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.HashSet;
 
 @Service
 public class TransakcjaService {
@@ -23,7 +24,11 @@ public class TransakcjaService {
         Transakcja transakcja = new Transakcja();
 
         transakcja.setIdUzytkownika(idUzytkownika);
-        transakcja.setIdKategorii(dto.getIdKategorii());
+        transakcja.setIdKategorie(
+                dto.getIdKategorie() == null
+                        ? new HashSet<>()
+                        : new HashSet<>(dto.getIdKategorie())
+        );
         transakcja.setIdMetodyPlatnosci(dto.getIdMetodyPlatnosci());
         transakcja.setIdOplatyCyklicznej(dto.getIdOplatyCyklicznej());
         transakcja.setKwota(dto.getKwota());
@@ -75,7 +80,11 @@ public class TransakcjaService {
                                 "Transakcja nie istnieje."
                         ));
 
-        transakcja.setIdKategorii(dto.getIdKategorii());
+        transakcja.setIdKategorie(
+                dto.getIdKategorie() == null
+                        ? new HashSet<>()
+                        : new HashSet<>(dto.getIdKategorie())
+        );
         transakcja.setIdMetodyPlatnosci(dto.getIdMetodyPlatnosci());
         transakcja.setIdOplatyCyklicznej(dto.getIdOplatyCyklicznej());
         transakcja.setKwota(dto.getKwota());

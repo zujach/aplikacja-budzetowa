@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "transakcje")
@@ -19,6 +21,14 @@ public class Transakcja {
 
     @Column(name = "id_kategorii")
     private Long idKategorii;
+
+    @ElementCollection
+    @CollectionTable(
+            name = "transakcje_kategorie",
+            joinColumns = @JoinColumn(name = "id_transakcji")
+    )
+    @Column(name = "id_kategorii")
+    private Set<Long> idKategorie = new HashSet<>();
 
     @Column(name = "id_metody_platnosci")
     private Long idMetodyPlatnosci;
@@ -64,6 +74,10 @@ public class Transakcja {
     public void setIdKategorii(Long idKategorii) {
         this.idKategorii = idKategorii;
     }
+
+    public Set<Long> getIdKategorie() { return idKategorie; }
+
+    public void setIdKategorie(Set<Long> idKategorie) { this.idKategorie = idKategorie; }
 
     public Long getIdMetodyPlatnosci() {
         return idMetodyPlatnosci;

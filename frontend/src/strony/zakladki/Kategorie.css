@@ -1,0 +1,58 @@
+.sekcja-panelu {
+    position: relative;
+}
+
+.przycisk-dodaj-kategorie {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+.okienko-kategorii {
+    position: absolute;
+    top: 60px;
+    right: 20px;
+    z-index: 10;
+
+    width: 300px;
+    padding: 24px;
+    box-sizing: border-box;
+
+    border: 1px solid #e0e8ff;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.okienko-kategorii h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.okienko-kategorii label {
+    display: block;
+    margin-bottom: 7px;
+}
+
+.okienko-kategorii input,
+.okienko-kategorii select {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.przyciski-kategorii {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.przyciski-kategorii .przycisk-anuluj {
+    margin-left: auto;
+}

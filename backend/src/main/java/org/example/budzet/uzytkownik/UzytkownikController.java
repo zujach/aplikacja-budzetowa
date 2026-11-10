@@ -103,4 +103,14 @@ public class UzytkownikController {
 
         return "Zalogowany użytkownik ma ID: " + idUzytkownika;
     }
+
+
+    @PostMapping("/wylogowanie")
+    public ResponseEntity<String> wylogowanie(HttpSession sesja) {
+        sesja.invalidate();
+        SecurityContextHolder.clearContext();
+
+        return ResponseEntity.ok("Wylogowano pomyślnie.");
+    }
+
 }

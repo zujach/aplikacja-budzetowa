@@ -2,10 +2,11 @@ package org.example.budzet.transakcja;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 public class TransakcjaDTO {
 
-    private Long idKategorii;
+    private List<Long> idKategorie;
     private Long idMetodyPlatnosci;
     private Long idOplatyCyklicznej;
     private BigDecimal kwota;
@@ -13,13 +14,9 @@ public class TransakcjaDTO {
     private LocalDate dataTransakcji;
     private String opis;
 
-    public Long getIdKategorii() {
-        return idKategorii;
-    }
+    public List<Long> getIdKategorie() { return idKategorie; }
 
-    public void setIdKategorii(Long idKategorii) {
-        this.idKategorii = idKategorii;
-    }
+    public void setIdKategorie(List<Long> idKategorie) { this.idKategorie = idKategorie; }
 
     public Long getIdMetodyPlatnosci() {
         return idMetodyPlatnosci;
