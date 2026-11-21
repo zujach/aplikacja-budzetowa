@@ -7,9 +7,23 @@
     --kolor-tekstu: #202d3a;
     --kolor-pomocniczy: #53658c;
     --kolor-jasny: #a6b6ff;
+    --kolor-karty: #ffffff;
+    --kolor-karty-wewnetrznej: #f8faff;
+    --kolor-obramowania: #e0e8ff;
+    --kolor-obramowania-wewnetrznego: #e2e8f0;
+    --kolor-naglowka-tabeli: #d0eeff;
+    --kolor-tekstu-naglowka: #202d3a;
+    --kolor-tekstu-karty: #26345c;
+    --kolor-pola: #ffffff;
+    --kolor-pola-hover: #f8fafc;
+    --kolor-tekstu-pola: #35446b;
+    --kolor-przycisku-anuluj: #f5f8ff;
+    --kolor-tekstu-anuluj: #35446b;
+    --kolor-cienia: rgb(32 45 58 / 5%);
 
     display: flex;
-    min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
     background: var(--kolor-tla);
     color: var(--kolor-tekstu);
     font-family: 'Josefin Sans', sans-serif;
@@ -18,12 +32,14 @@
 .panel-boczny {
     display: flex;
     flex-direction: column;
+    flex-shrink: 0;
     width: 250px;
     min-width: 250px;
-    min-height: 100vh;
+    height: 100vh;
     padding: 30px 18px;
     background: var(--kolor-panelu);
     color: white;
+    overflow-y: auto;
 }
 
 .logo-aplikacji {
@@ -78,6 +94,7 @@
     text-align: left;
     cursor: pointer;
     transition: background 0.2s, border-color 0.2s;
+    flex-shrink: 0;
 }
 
 .przycisk-wyloguj:hover {
@@ -88,7 +105,9 @@
 .glowna-zawartosc {
     flex: 1;
     min-width: 0;
+    height: 100vh;
     padding: 40px;
+    overflow-y: auto;
 }
 
 .naglowek-strony {
@@ -102,10 +121,11 @@
     max-width: 900px;
     margin-top: 24px;
     padding: 26px;
-    border: 1px solid #e0e8ff;
+    border: 1px solid var(--kolor-obramowania);
     border-radius: 16px;
-    background: white;
-    box-shadow: 0 4px 18px rgb(32 45 58 / 5%);
+    background: var(--kolor-karty);
+    color: var(--kolor-tekstu);
+    box-shadow: 0 4px 18px var(--kolor-cienia);
 }
 
 .sekcja-panelu h2 {
@@ -117,8 +137,10 @@
     width: 100%;
     max-width: 420px;
     padding: 10px 12px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--kolor-obramowania-wewnetrznego);
     border-radius: 8px;
+    background: var(--kolor-pola);
+    color: var(--kolor-tekstu-pola);
     font: inherit;
 }
 
@@ -191,3 +213,90 @@
     background: #d0eeff;
     color: #202d3a;
 }
+
+.strona-glowna.motyw-ciemny {
+    --kolor-panelu: #202b40;
+    --kolor-akcentu: #7894ff;
+    --kolor-tla: #151d2e;
+    --kolor-tekstu: #edf1ff;
+    --kolor-pomocniczy: #b0bdd8;
+    --kolor-jasny: #34415c;
+    --kolor-karty: #202b40;
+    --kolor-karty-wewnetrznej: #263650;
+    --kolor-obramowania: #344563;
+    --kolor-obramowania-wewnetrznego: #3a4b68;
+    --kolor-naglowka-tabeli: #344563;
+    --kolor-tekstu-naglowka: #edf1ff;
+    --kolor-tekstu-karty: #edf1ff;
+    --kolor-pola: #151d2e;
+    --kolor-pola-hover: #344563;
+    --kolor-tekstu-pola: #edf1ff;
+    --kolor-przycisku-anuluj: #344563;
+    --kolor-tekstu-anuluj: #edf1ff;
+    --kolor-cienia: rgb(0 0 0 / 15%);
+}
+
+.motyw-ciemny .panel-boczny {
+    background: var(--kolor-panelu);
+    color: #edf1ff;
+}
+
+.motyw-ciemny .menu-przycisk {
+    color: #dce4fa;
+}
+
+.motyw-ciemny .menu-przycisk:hover,
+.motyw-ciemny .menu-przycisk.aktywny {
+    background: #344563;
+    color: white;
+}
+
+.motyw-ciemny .przycisk-wyloguj {
+    background: #344563;
+    color: white;
+}
+
+.motyw-ciemny .glowna-zawartosc {
+    background: var(--kolor-tla);
+    color: var(--kolor-tekstu);
+}
+
+.motyw-ciemny h1,
+.motyw-ciemny h2,
+.motyw-ciemny h3,
+.motyw-ciemny p,
+.motyw-ciemny label {
+    color: var(--kolor-tekstu);
+}
+
+
+/* KARTY I FORMULARZE - MOTYW CIEMNY
+
+.motyw-ciemny .sekcja-panelu {
+    background: #202b40;
+    border-color: #344563;
+    box-shadow: 0 4px 18px rgb(0 0 0 / 15%);
+}
+
+.motyw-ciemny .sekcja-panelu input,
+.motyw-ciemny .sekcja-panelu select,
+.motyw-ciemny .sekcja-panelu textarea {
+    background: #151d2e;
+    border-color: #465775;
+    color: #edf1ff;
+}
+
+.motyw-ciemny .sekcja-panelu input::placeholder,
+.motyw-ciemny .sekcja-panelu textarea::placeholder {
+    color: #9baac7;
+}
+
+.motyw-ciemny .przycisk-anuluj {
+    background: #344563;
+    color: #edf1ff;
+}
+
+.motyw-ciemny .komunikat {
+    color: #ff9999;
+}
+*/

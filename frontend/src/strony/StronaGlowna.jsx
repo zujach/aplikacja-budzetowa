@@ -12,6 +12,7 @@ function StronaGlowna() {
     const [pokazOkienkoBudzetu, setPokazOkienkoBudzetu] = useState(false);
     const [kwota, setKwota] = useState("");
     const [komunikat, setKomunikat] = useState("");
+    const [motyw, setMotyw] = useState("JASNY");
 
     const obsluzWylogowanie = async () => {
         try {
@@ -43,6 +44,19 @@ function StronaGlowna() {
 
         pobierzBudzet();
     }, [nowaRejestracja, navigate, location.pathname]);
+
+    useEffect(() => {
+        const pobierzMotyw = async () => {
+            try {
+                const odpowiedz = await api.get("/uzytkownicy/motyw");
+                setMotyw(odpowiedz.data.motyw);
+            } catch (blad) {
+                console.error("Błąd podczas pobierania motywu:", blad);
+            }
+        };
+
+        pobierzMotyw();
+    }, []);
 
     const obsluzZapisBudzetu = async (e) => {
         e.preventDefault();
@@ -76,7 +90,7 @@ function StronaGlowna() {
     };
 
     return (
-        <div className="strona-glowna">
+        <div className={`strona-glowna motyw-${motyw.toLowerCase()}`}>
             <aside className="panel-boczny">
                 <h1 className="logo-aplikacji">MÓJ BUDŻET</h1>
 
@@ -90,7 +104,8 @@ function StronaGlowna() {
                         { nazwa: "Kalendarz", sciezka: "/kalendarz" },
                         { nazwa: "Statystyki", sciezka: "/statystyki" },
                         { nazwa: "Kategorie", sciezka: "/kategorie" },
-                        { nazwa: "Płatności cykliczne", sciezka: "/platnosci-cykliczne" }
+                        { nazwa: "Płatności cykliczne", sciezka: "/platnosci-cykliczne" },
+                        { nazwa: "Ustawienia", sciezka: "/ustawienia" }
                     ].map((widok) => (
                         <button
                             key={widok.sciezka}
@@ -115,7 +130,7 @@ function StronaGlowna() {
             </aside>
 
             <main className="glowna-zawartosc">
-                <Outlet />
+                <Outlet context={{ motyw, setMotyw }} />
 
                 {komunikat && (
                     <p>{komunikat}</p>

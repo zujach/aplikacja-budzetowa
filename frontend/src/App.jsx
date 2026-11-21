@@ -3,7 +3,10 @@ import Logowanie from "./strony/Logowanie";
 import Rejestracja from "./strony/Rejestracja";
 import StronaGlowna from "./strony/StronaGlowna";
 import Budzet from "./strony/zakladki/Budzet";
+import Kalendarz from "./strony/zakladki/Kalendarz";
+import Statystyki from "./strony/zakladki/Statystyki";
 import Kategorie from "./strony/zakladki/Kategorie";
+import Ustawienia from "./strony/zakladki/Ustawienia";
 import ChronionaTrasa from "./komponenty/ChronionaTrasa";
 
 function App() {
@@ -22,7 +25,10 @@ function App() {
                 >
                     <Route path="/strona-glowna" element={<Navigate to="/budzet" replace />} />
                     <Route path="/budzet" element={<Budzet />} />
+                    <Route path="/kalendarz" element={<Kalendarz />} />
+                    <Route path="/statystyki" element={<Statystyki />} />
                     <Route path="/kategorie" element={<Kategorie />} />
+                    <Route path="/ustawienia" element={<Ustawienia />} />
                 </Route>
             </Routes>
         </BrowserRouter>

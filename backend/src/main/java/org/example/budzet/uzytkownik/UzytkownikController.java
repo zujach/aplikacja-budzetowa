@@ -104,6 +104,49 @@ public class UzytkownikController {
         return "Zalogowany użytkownik ma ID: " + idUzytkownika;
     }
 
+    @GetMapping("/motyw")
+    public ResponseEntity<?> pobierzMotyw(HttpSession sesja) {
+
+        Long idUzytkownika = (Long) sesja.getAttribute("idUzytkownika");
+
+        if (idUzytkownika == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("Brak zalogowanego użytkownika.");
+        }
+
+        MotywDTO dto = new MotywDTO();
+        dto.setMotyw(uzytkownikService.pobierzMotyw(idUzytkownika));
+
+        return ResponseEntity.ok(dto);
+    }
+
+    @PutMapping("/motyw")
+    public ResponseEntity<?> zmienMotyw(
+            @RequestBody MotywDTO dto,
+            HttpSession sesja) {
+
+        Long idUzytkownika = (Long) sesja.getAttribute("idUzytkownika");
+
+        if (idUzytkownika == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("Brak zalogowanego użytkownika.");
+        }
+
+        try {
+            String motyw = uzytkownikService.zmienMotyw(
+                    idUzytkownika,
+                    dto.getMotyw()
+            );
+
+            MotywDTO odpowiedz = new MotywDTO();
+            odpowiedz.setMotyw(motyw);
+
+            return ResponseEntity.ok(odpowiedz);
+
+        } catch (IllegalArgumentException blad) {
+            return ResponseEntity.badRequest().body(blad.getMessage());
+        }
+    }
 
     @PostMapping("/wylogowanie")
     public ResponseEntity<String> wylogowanie(HttpSession sesja) {

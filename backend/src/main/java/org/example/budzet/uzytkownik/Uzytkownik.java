@@ -23,6 +23,9 @@ public class Uzytkownik {
 
     private String nazwisko;
 
+    @Column(nullable = false)
+    private String motyw = "JASNY";
+
     public Long getId() {
         return id;
     }
@@ -69,5 +72,13 @@ public class Uzytkownik {
 
     public void setNazwisko(String nazwisko) {
         this.nazwisko = nazwisko;
+    }
+
+    public String getMotyw() {
+        return motyw;
+    }
+
+    public void setMotyw(String motyw) {
+        this.motyw = motyw;
     }
 }

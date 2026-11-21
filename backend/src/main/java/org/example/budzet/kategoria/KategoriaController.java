@@ -80,6 +80,10 @@ public class KategoriaController {
 
             return ResponseEntity.noContent().build();
 
+        } catch (IllegalStateException e) {
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
         }

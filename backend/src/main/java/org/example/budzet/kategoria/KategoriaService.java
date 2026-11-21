@@ -3,14 +3,20 @@ package org.example.budzet.kategoria;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import org.example.budzet.transakcja.TransakcjaRepository;
 
 @Service
 public class KategoriaService {
 
     private final KategoriaRepository kategoriaRepository;
+    private final TransakcjaRepository transakcjaRepository;
 
-    public KategoriaService(KategoriaRepository kategoriaRepository) {
+    public KategoriaService(
+            KategoriaRepository kategoriaRepository,
+            TransakcjaRepository transakcjaRepository
+    ) {
         this.kategoriaRepository = kategoriaRepository;
+        this.transakcjaRepository = transakcjaRepository;
     }
 
     public List<Kategoria> pobierzKategorie(Long idUzytkownika) {
@@ -44,6 +50,22 @@ public class KategoriaService {
         if (!kategoria.getIdUzytkownika().equals(idUzytkownika)) {
             throw new IllegalArgumentException(
                     "Nie możesz usunąć tej kategorii."
+            );
+        }
+
+        boolean jestUzywana =
+                transakcjaRepository.existsByIdUzytkownikaAndIdKategorii(
+                        idUzytkownika,
+                        idKategorii
+                ) ||
+                        transakcjaRepository.istniejeTransakcjaZKategoria(
+                                idUzytkownika,
+                                idKategorii
+                        );
+
+        if (jestUzywana) {
+            throw new IllegalStateException(
+                    "Nie można usunąć kategorii, ponieważ jest przypisana do istniejących transakcji."
             );
         }
 

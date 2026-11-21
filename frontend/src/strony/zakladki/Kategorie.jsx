@@ -6,7 +6,9 @@ function Kategorie() {
     const [kategorie, setKategorie] = useState([]);
     const [pokazFormularz, setPokazFormularz] = useState(false);
     const [nazwa, setNazwa] = useState("");
-    const [typ, setTyp] = useState("WYDATEK");
+    const [typ, setTyp] = useState("WYDATEK")
+    const [kategoriaDoUsuniecia, setKategoriaDoUsuniecia] = useState(null);
+    const [komunikatBledu, setKomunikatBledu] = useState(null);
 
     useEffect(() => {
         const pobierzKategorie = async () => {
@@ -47,19 +49,25 @@ function Kategorie() {
     };
 
     const usunKategorie = async (id) => {
-        if (!window.confirm("Czy na pewno chcesz usunąć tę kategorię?")) {
-            return;
-        }
-
         try {
             await api.delete(`/kategorie/${id}`);
 
             setKategorie((poprzednieKategorie) =>
                 poprzednieKategorie.filter((kategoria) => kategoria.id !== id)
             );
+
+            setKategoriaDoUsuniecia(null);
         } catch (blad) {
-            console.error("Błąd podczas usuwania kategorii:", blad);
-            alert("Nie udało się usunąć kategorii.");
+            if (blad.response?.status === 409) {
+                setKomunikatBledu(
+                    "Nie można usunąć kategorii, ponieważ jest przypisana do istniejących transakcji."
+                );
+            } else if (blad.response?.status === 404) {
+                setKomunikatBledu("Nie znaleziono kategorii.");
+            } else {
+                setKomunikatBledu("Wystąpił błąd podczas usuwania kategorii.");
+                console.error(blad);
+            }
         }
     };
 
@@ -78,7 +86,7 @@ function Kategorie() {
                                 <p>{kategoria.nazwa}</p>
                                 <button
                                     type="button"
-                                    onClick={() => usunKategorie(kategoria.id)}
+                                    onClick={() => setKategoriaDoUsuniecia(kategoria)}
                                 >
                                     Usuń
                                 </button>
@@ -152,7 +160,60 @@ function Kategorie() {
                     </div>
                 )}
             </section>
+            {kategoriaDoUsuniecia !== null && (
+                <div className="nakladka-potwierdzenia">
+                    <div className="okienko-potwierdzenia">
+                        <h2>Usunąć kategorię?</h2>
+                        <p>
+                            Czy na pewno chcesz usunąć kategorię
+                            „{kategoriaDoUsuniecia.nazwa}”?
+                            Tej operacji nie można cofnąć.
+                        </p>
+
+                        <div className="przyciski-potwierdzenia">
+                            <button
+                                type="button"
+                                className="przycisk-anuluj-usuniecie"
+                                onClick={() => setKategoriaDoUsuniecia(null)}
+                            >
+                                Anuluj
+                            </button>
+
+                            <button
+                                type="button"
+                                className="przycisk-potwierdz-usuniecie"
+                                onClick={() => usunKategorie(kategoriaDoUsuniecia.id)}
+                            >
+                                Tak, usuń
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {komunikatBledu !== null && (
+                <div className="nakladka-potwierdzenia">
+                    <div className="okienko-potwierdzenia">
+                        <h2>Nie można usunąć kategorii</h2>
+
+                        <p>{komunikatBledu}</p>
+
+                        <div className="przyciski-potwierdzenia">
+                            <button
+                                type="button"
+                                className="przycisk-potwierdz-usuniecie"
+                                onClick={() => {
+                                    setKomunikatBledu(null);
+                                    setKategoriaDoUsuniecia(null);
+                                }}
+                            >
+                                Rozumiem
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
+
     );
 }
 
