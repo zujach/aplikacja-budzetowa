@@ -631,3 +631,23 @@
         padding: 22px;
     }
 }
+.okienko-wydatku form > div {
+    margin-bottom: 10px;
+}
+
+.okienko-wydatku label {
+    margin-bottom: 4px;
+}
+
+.okienko-wydatku input,
+.okienko-wydatku select {
+    padding: 9px 12px;
+}
+
+.okienko-wydatku h2 {
+    margin-bottom: 18px;
+}
+
+.okienko-wydatku .przyciski-okienka {
+    margin-top: 16px;
+}

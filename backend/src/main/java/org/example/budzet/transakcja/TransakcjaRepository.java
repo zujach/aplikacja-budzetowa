@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import java.time.LocalDate;
 
 public interface TransakcjaRepository
         extends JpaRepository<Transakcja, Long> {
@@ -32,5 +33,10 @@ public interface TransakcjaRepository
     boolean istniejeTransakcjaZKategoria(
             @Param("idUzytkownika") Long idUzytkownika,
             @Param("idKategorii") Long idKategorii
+    );
+
+    boolean existsByIdOplatyCyklicznejAndDataTransakcji(
+            Long idOplatyCyklicznej,
+            LocalDate dataTransakcji
     );
 }

@@ -6,6 +6,7 @@ import Budzet from "./strony/zakladki/Budzet";
 import Kalendarz from "./strony/zakladki/Kalendarz";
 import Statystyki from "./strony/zakladki/Statystyki";
 import Kategorie from "./strony/zakladki/Kategorie";
+import PlatnosciCykliczne from "./strony/zakladki/PlatnosciCykliczne";
 import Ustawienia from "./strony/zakladki/Ustawienia";
 import ChronionaTrasa from "./komponenty/ChronionaTrasa";
 
@@ -27,6 +28,7 @@ function App() {
                     <Route path="/budzet" element={<Budzet />} />
                     <Route path="/kalendarz" element={<Kalendarz />} />
                     <Route path="/statystyki" element={<Statystyki />} />
+                    <Route path="/platnosci-cykliczne" element={<PlatnosciCykliczne />} />
                     <Route path="/kategorie" element={<Kategorie />} />
                     <Route path="/ustawienia" element={<Ustawienia />} />
                 </Route>

@@ -410,10 +410,10 @@ function Kalendarz() {
                 </div>
             )}
             {edytowanaTransakcja && (
-                <div className="tlo-okienka-edycji">
+                <div className="tlo-okienka"
+                     onClick={() => setPokazFormularz(false)}>
                     <div className="okienko-wydatku"
-                        onClick={(e) => e.stopPropagation()}
-                    >
+                        onClick={(e) => e.stopPropagation()}>
                         <div className="naglowek-okienka-wydatkow">
                             <h2>Edytuj wydatek</h2>
 

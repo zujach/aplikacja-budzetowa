@@ -9,10 +9,7 @@ import {
     CartesianGrid,
     Tooltip,
     Legend,
-    ResponsiveContainer,
-    PieChart,
-    Pie,
-    Cell
+    ResponsiveContainer
 } from "recharts";
 
 function Statystyki() {
@@ -173,12 +170,18 @@ function Statystyki() {
         rok: 12
     };
 
+
     const daneWykresu = Array.from(
         { length: liczbaMiesiecy[okres] },
         (_, indeks) => {
+            const przesuniecie =
+                okres === "poprzedni"
+                    ? -1
+                    : 0;
+
             const data = new Date(
                 dzisiaj.getFullYear(),
-                dzisiaj.getMonth() - liczbaMiesiecy[okres] + 1 + indeks,
+                dzisiaj.getMonth() - liczbaMiesiecy[okres] + 1 + indeks + przesuniecie,
                 1
             );
 
@@ -221,27 +224,20 @@ function Statystyki() {
         .reduce((wynik, transakcja) => {
             const kategorieTransakcji = transakcja.idKategorie || [];
 
-            if (kategorieTransakcji.length === 0) {
-                return wynik;
-            }
-
-            const kwotaNaKategorie =
-                Number(transakcja.kwota) / kategorieTransakcji.length;
-
             kategorieTransakcji.forEach((idKategorii) => {
                 const kategoria = wynik.find(
                     (element) => element.id === idKategorii
                 );
 
                 if (kategoria) {
-                    kategoria.kwota += kwotaNaKategorie;
+                    kategoria.kwota += Number(transakcja.kwota);
                 } else {
                     wynik.push({
                         id: idKategorii,
                         nazwa: kategorie.find(
                             (element) => element.id === idKategorii
                         )?.nazwa || `Kategoria ${idKategorii}`,
-                        kwota: kwotaNaKategorie
+                        kwota: Number(transakcja.kwota)
                     });
                 }
             });
@@ -259,6 +255,10 @@ function Statystyki() {
         "#e47ca8",
         "#8b9bb5"
     ];
+
+    const rankingKategorii = [...daneWydatkowWedlugKategorii].sort(
+        (a, b) => b.kwota - a.kwota
+    );
 
     return (
         <div className="strona-statystyk">
@@ -399,24 +399,29 @@ function Statystyki() {
 
                 {daneWydatkowWedlugKategorii.length > 0 ? (
                     <div className="wykres-kolowy">
-                        <ResponsiveContainer width="100%" height={350}>
-                            <PieChart>
-                                <Pie
-                                    data={daneWydatkowWedlugKategorii}
-                                    dataKey="kwota"
-                                    nameKey="nazwa"
-                                    cx="50%"
-                                    cy="50%"
-                                    outerRadius={120}
-                                    paddingAngle={3}
-                                >
-                                    {daneWydatkowWedlugKategorii.map((element, indeks) => (
-                                        <Cell
-                                            key={element.id}
-                                            fill={koloryWykresu[indeks % koloryWykresu.length]}
-                                        />
-                                    ))}
-                                </Pie>
+                        <ResponsiveContainer
+                            width="100%"
+                            height={Math.max(350, rankingKategorii.length * 55)}
+                        >
+                            <BarChart
+                                data={rankingKategorii}
+                                layout="vertical"
+                                margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+                            >
+                                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+
+                                <XAxis
+                                    type="number"
+                                    tickFormatter={(wartosc) =>
+                                        `${wartosc.toLocaleString("pl-PL")} zł`
+                                    }
+                                />
+
+                                <YAxis
+                                    type="category"
+                                    dataKey="nazwa"
+                                    width={110}
+                                />
 
                                 <Tooltip
                                     formatter={(wartosc) => [
@@ -427,9 +432,43 @@ function Statystyki() {
                                     ]}
                                 />
 
-                                <Legend />
-                            </PieChart>
+                                <Bar
+                                    dataKey="kwota"
+                                    name="Wydatki"
+                                    fill="#5170ff"
+                                    radius={[0, 5, 5, 0]}
+                                />
+                            </BarChart>
                         </ResponsiveContainer>
+                    </div>
+                ) : (
+                    <p className="brak-danych-statystyk">
+                        Brak wydatków w wybranym okresie.
+                    </p>
+                )}
+            </section>
+            <section className="karta-statystyk karta-wykresu">
+                <div className="naglowek-statystyk">
+                    <h2>Ranking kategorii wydatków</h2>
+                </div>
+
+                {rankingKategorii.length > 0 ? (
+                    <div className="ranking-kategorii">
+                        {rankingKategorii.map((kategoria, indeks) => (
+                            <div className="element-rankingu" key={kategoria.id}>
+                                <div className="informacje-rankingu">
+                        <span className="miejsce-rankingu">
+                            {indeks + 1}.
+                        </span>
+
+                                    <span className="nazwa-rankingu">
+                            {kategoria.nazwa}
+                        </span>
+                                </div>
+
+                                <strong>{formatujKwote(kategoria.kwota)}</strong>
+                            </div>
+                        ))}
                     </div>
                 ) : (
                     <p className="brak-danych-statystyk">
