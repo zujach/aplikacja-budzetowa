@@ -19,6 +19,8 @@ function Budzet() {
     const [sumaWydatkow, setSumaWydatkow] = useState(0);
     const [sumaDzisiejszychWydatkow, setSumaDzisiejszychWydatkow] = useState(0);
     const [budzet, setBudzet] = useState(null);
+    const [sumaPrzychodow, setSumaPrzychodow] = useState(0);
+    const [wyszukiwanaKategoria, setWyszukiwanaKategoria] = useState("");
 
     const dzisiaj = new Date();
 
@@ -85,7 +87,7 @@ function Budzet() {
     }, []);
 
     const kwotaBudzetu = Number(budzet?.kwota ?? 0);
-    const pozostalo = kwotaBudzetu - sumaWydatkow;
+    const pozostalo = kwotaBudzetu + sumaPrzychodow - sumaWydatkow;
 
     const procentPozostaly = kwotaBudzetu > 0
         ? Math.max(0, Math.min(100, (pozostalo / kwotaBudzetu) * 100))
@@ -115,6 +117,34 @@ function Budzet() {
             );
 
         setSumaWydatkow(suma);
+    }, [transakcje]);
+
+    useEffect(() => {
+        const dzisiaj = new Date();
+        const aktualnyMiesiac = dzisiaj.getMonth();
+        const aktualnyRok = dzisiaj.getFullYear();
+
+        const suma = transakcje
+            .filter((transakcja) => {
+                if (transakcja.typ !== "PRZYCHOD") {
+                    return false;
+                }
+
+                const data = new Date(
+                    transakcja.dataTransakcji + "T00:00:00"
+                );
+
+                return (
+                    data.getMonth() === aktualnyMiesiac &&
+                    data.getFullYear() === aktualnyRok
+                );
+            })
+            .reduce(
+                (wynik, transakcja) => wynik + Number(transakcja.kwota),
+                0
+            );
+
+        setSumaPrzychodow(suma);
     }, [transakcje]);
 
     useEffect(() => {
@@ -211,8 +241,6 @@ function Budzet() {
         }
     };
 
-
-
     const obsluzUsuniecieTransakcji = async (idTransakcji) => {
         try {
             await api.delete(`/transakcje/${idTransakcji}`);
@@ -260,8 +288,6 @@ function Budzet() {
 
     return (
         <>
-            <h1 className="naglowek-strony">Mój budżet</h1>
-
             {budzet && (
                 <section className="karta-budzetu">
                     <h2>Twój budżet na ten miesiąc</h2>
@@ -297,6 +323,11 @@ function Budzet() {
                         <span>
                             Wydano: <strong className="kwota-wydana">
                                 {sumaWydatkow.toFixed(2)} zł
+                            </strong>
+                        </span>
+                        <span>
+                            Przychody: <strong>
+                                {sumaPrzychodow.toFixed(2)} zł
                             </strong>
                         </span>
                     </div>
@@ -416,7 +447,7 @@ function Budzet() {
                                         <td>
                                             {transakcja.typ === "WYDATEK"
                                                 ? "Wydatek"
-                                                : "Dochód"}
+                                                : "Przychód"}
                                         </td>
 
                                         <td>{transakcja.opis || "—"}</td>
@@ -523,10 +554,29 @@ function Budzet() {
                         onClick={(e) => e.stopPropagation()}
                     >
                         <h2>
-                            {edytowanaTransakcja ? "Edytuj wydatek" : "Dodaj wydatek"}
+                            {edytowanaTransakcja
+                                ? `Edytuj ${typTransakcji === "WYDATEK" ? "wydatek" : "przychód"}`
+                                : `Dodaj ${typTransakcji === "WYDATEK" ? "wydatek" : "przychód"}`}
                         </h2>
 
                         <form onSubmit={obsluzDodanieTransakcji}>
+                            <div>
+                                <label htmlFor="typNowejTransakcji">
+                                    Rodzaj transakcji
+                                </label>
+
+                                <select
+                                    id="typNowejTransakcji"
+                                    value={typTransakcji}
+                                    onChange={(e) => {
+                                        setTypTransakcji(e.target.value);
+                                        setIdKategorie([]);
+                                    }}
+                                >
+                                    <option value="WYDATEK">Wydatek</option>
+                                    <option value="PRZYCHOD">Przychód</option>
+                                </select>
+                            </div>
                             <div>
                                 <label htmlFor="kwotaNowegoWydatku">Kwota (zł)</label>
                                 <input
@@ -553,18 +603,39 @@ function Budzet() {
 
                             <div>
                                 <div className="wybor-wielu-kategorii">
-                                    <label>Kategorie wydatku</label>
+                                    <label>
+                                        Kategorie {typTransakcji === "WYDATEK" ? "wydatku" : "przychodu"}
+                                    </label>
 
                                     <details className="lista-kategorii">
                                         <summary>
-                                            {idKategorie.length > 0
-                                                ? `Wybrane kategorie: ${idKategorie.length}`
-                                                : "Wybierz kategorie"}
+                                            {idKategorie.length === 0
+                                                ? "Wybierz kategorie"
+                                                : kategorie
+                                                    .filter((kategoria) =>
+                                                        idKategorie.includes(Number(kategoria.id))
+                                                    )
+                                                    .sort((a, b) => a.nazwa.localeCompare(b.nazwa, "pl"))
+                                                    .map((kategoria) => kategoria.nazwa)
+                                                    .join(", ")}
                                         </summary>
 
                                         <div className="opcje-kategorii">
+                                            <input
+                                                type="search"
+                                                className="wyszukiwarka-kategorii"
+                                                placeholder="Szukaj kategorii..."
+                                                value={wyszukiwanaKategoria}
+                                                onChange={(e) => setWyszukiwanaKategoria(e.target.value)}
+                                            />
                                             {kategorie
-                                                .filter((kategoria) => kategoria.typ === "WYDATEK")
+                                                .filter((kategoria) => kategoria.typ === typTransakcji)
+                                                .filter((kategoria) =>
+                                                    kategoria.nazwa
+                                                        .toLocaleLowerCase("pl")
+                                                        .includes(wyszukiwanaKategoria.toLocaleLowerCase("pl"))
+                                                )
+                                                .sort((a, b) => a.nazwa.localeCompare(b.nazwa, "pl"))
                                                 .map((kategoria) => (
                                                     <label
                                                         key={kategoria.id}
@@ -583,6 +654,7 @@ function Budzet() {
                                                                             (wybraneId) => wybraneId !== id
                                                                         )
                                                                 );
+                                                                setWyszukiwanaKategoria("");
                                                             }}
                                                         />
                                                         <span>{kategoria.nazwa}</span>
@@ -627,7 +699,11 @@ function Budzet() {
 
                             <div className="przyciski-okienka">
                                 <button type="submit">
-                                    {edytowanaTransakcja ? "Zapisz zmiany" : "Zapisz wydatek"}
+                                    {edytowanaTransakcja
+                                        ? "Zapisz zmiany"
+                                        : typTransakcji === "WYDATEK"
+                                            ? "Zapisz wydatek"
+                                            : "Zapisz przychód"}
                                 </button>
                                 <button
                                     type="button"

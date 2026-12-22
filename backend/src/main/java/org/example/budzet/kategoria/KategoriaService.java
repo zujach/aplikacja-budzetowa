@@ -1,3 +1,4 @@
+
 package org.example.budzet.kategoria;
 
 import org.springframework.stereotype.Service;
@@ -32,6 +33,35 @@ public class KategoriaService {
         kategoria.setIdUzytkownika(idUzytkownika);
         kategoria.setNazwa(dto.getNazwa());
         kategoria.setTyp(dto.getTyp());
+
+        return kategoriaRepository.save(kategoria);
+    }
+
+    public Kategoria edytujKategorie(
+            Long idUzytkownika,
+            Long idKategorii,
+            KategoriaDTO dto
+    ) {
+        Kategoria kategoria = kategoriaRepository
+                .findById(idKategorii)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Kategoria nie istnieje."
+                        ));
+
+        if (!kategoria.getIdUzytkownika().equals(idUzytkownika)) {
+            throw new IllegalArgumentException(
+                    "Nie możesz edytować tej kategorii."
+            );
+        }
+
+        if (dto.getNazwa() == null || dto.getNazwa().trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Nazwa kategorii nie może być pusta."
+            );
+        }
+
+        kategoria.setNazwa(dto.getNazwa().trim());
 
         return kategoriaRepository.save(kategoria);
     }

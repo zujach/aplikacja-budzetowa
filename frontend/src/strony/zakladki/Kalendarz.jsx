@@ -15,7 +15,7 @@ function Kalendarz() {
     const [idKategorie, setIdKategorie] = useState([]);
     const [idMetodyPlatnosci, setIdMetodyPlatnosci] = useState("");
     const [idUsuwanejTransakcji, setIdUsuwanejTransakcji] = useState(null);
-
+    const [wyszukiwanaKategoria, setWyszukiwanaKategoria] = useState("");
     const [komunikat, setKomunikat] = useState("");
 
     const dzisiaj = new Date();
@@ -127,16 +127,31 @@ function Kalendarz() {
             );
     };
 
+    const pobierzSumePrzychodow = (dzien) => {
+        const data = formatujDate(dzien);
+
+        return transakcje
+            .filter(
+                (transakcja) =>
+                    transakcja.typ === "PRZYCHOD" &&
+                    transakcja.dataTransakcji === data
+            )
+            .reduce(
+                (suma, transakcja) =>
+                    suma + Number(transakcja.kwota),
+                0
+            );
+    };
+
     const dzisiajData = [
         dzisiaj.getFullYear(),
         String(dzisiaj.getMonth() + 1).padStart(2, "0"),
         String(dzisiaj.getDate()).padStart(2, "0")
     ].join("-");
 
-    const wydatkiWybranegoDnia = wybranaData
+    const transakcjeWybranegoDnia = wybranaData
         ? transakcje.filter(
             (transakcja) =>
-                transakcja.typ === "WYDATEK" &&
                 transakcja.dataTransakcji === wybranaData
         )
         : [];
@@ -178,7 +193,7 @@ function Kalendarz() {
                 ? Number(idMetodyPlatnosci)
                 : null,
             kwota: Number(kwotaTransakcji),
-            typ: "WYDATEK",
+            typ: edytowanaTransakcja.typ,
             dataTransakcji,
             opis: opisTransakcji
         };
@@ -229,8 +244,6 @@ function Kalendarz() {
 
     return (
         <div className="strona-kalendarza">
-            <h1 className="naglowek-strony">Kalendarz</h1>
-
             <section className="karta-kalendarza">
                 <div className="naglowek-kalendarza">
                     <button
@@ -312,7 +325,8 @@ function Kalendarz() {
                             );
                         }
 
-                        const suma = pobierzSumeWydatkow(dzien);
+                        const sumaWydatkow = pobierzSumeWydatkow(dzien);
+                        const sumaPrzychodow = pobierzSumePrzychodow(dzien);
                         const czyDzisiaj = formatujDate(dzien) === dzisiajData;
 
                         return (
@@ -327,13 +341,25 @@ function Kalendarz() {
                                     {dzien}
                                 </span>
 
-                                {suma > 0 && (
-                                    <span className="kwota-dnia">
-                                        {suma.toLocaleString("pl-PL", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        })} zł
-                                    </span>
+                                {(sumaWydatkow > 0 || sumaPrzychodow > 0) && (
+                                    <div className="kwoty-dnia">
+                                        {sumaWydatkow > 0 && (
+                                            <span className="kwota-dnia kwota-wydatek">
+                                                −{sumaWydatkow.toLocaleString("pl-PL", {
+                                                    minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                                })} zł
+                                            </span>
+                                        )}
+                                        {sumaPrzychodow > 0 && (
+                                            <span className="kwota-dnia kwota-przychod">
+                                                +{sumaPrzychodow.toLocaleString("pl-PL", {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2
+                                                })} zł
+                                            </span>
+                                        )}
+                                    </div>
                                 )}
                             </div>
                         );
@@ -351,7 +377,7 @@ function Kalendarz() {
                     >
                         <div className="naglowek-okienka-wydatkow">
                             <h2>
-                                Wydatki z dnia{" "}
+                                Transakcje z dnia{" "}
                                 {(() => {
                                     const [rok, miesiac, dzien] = wybranaData.split("-");
                                     return `${dzien}.${miesiac}.${rok}`;
@@ -366,18 +392,23 @@ function Kalendarz() {
                             </button>
                         </div>
 
-                        {wydatkiWybranegoDnia.length === 0 ? (
+                        {transakcjeWybranegoDnia.length === 0 ? (
                             <p className="brak-wydatkow">
-                                Brak wydatków w tym dniu.
+                                Brak transakcji w tym dniu.
                             </p>
                         ) : (
                             <div className="lista-wydatkow-dnia">
-                                {wydatkiWybranegoDnia.map((transakcja) => (
+                                {transakcjeWybranegoDnia.map((transakcja) => (
                                     <div className="element-wydatku-dnia" key={transakcja.id}>
                                         <div className="informacje-wydatku-dnia">
                                             <span>{transakcja.opis || "Bez opisu"}</span>
 
-                                            <strong>
+                                            <strong className={
+                                                transakcja.typ === "WYDATEK"
+                                                    ? "kwota-wydatek"
+                                                    : "kwota-przychod"
+                                            }>
+                                                {transakcja.typ === "WYDATEK" ? "−" : "+"}
                                                 {Number(transakcja.kwota).toLocaleString("pl-PL", {
                                                     minimumFractionDigits: 2,
                                                     maximumFractionDigits: 2
@@ -415,7 +446,9 @@ function Kalendarz() {
                     <div className="okienko-wydatku"
                         onClick={(e) => e.stopPropagation()}>
                         <div className="naglowek-okienka-wydatkow">
-                            <h2>Edytuj wydatek</h2>
+                            <h2>
+                                Edytuj {edytowanaTransakcja.typ === "WYDATEK" ? "wydatek" : "przychód"}
+                            </h2>
 
                             <button
                                 type="button"
@@ -456,13 +489,28 @@ function Kalendarz() {
                                                 .filter((kategoria) =>
                                                     idKategorie.includes(Number(kategoria.id))
                                                 )
+                                                .sort((a, b) => a.nazwa.localeCompare(b.nazwa, "pl"))
                                                 .map((kategoria) => kategoria.nazwa)
                                                 .join(", ")}
                                     </summary>
 
                                     <div className="opcje-kategorii">
+                                        <input
+                                            type="search"
+                                            className="wyszukiwarka-kategorii"
+                                            placeholder="Szukaj kategorii..."
+                                            value={wyszukiwanaKategoria}
+                                            onChange={(e) => setWyszukiwanaKategoria(e.target.value)}
+                                        />
+
                                         {kategorie
-                                            .filter((kategoria) => kategoria.typ === "WYDATEK")
+                                            .filter((kategoria) => kategoria.typ === edytowanaTransakcja.typ)
+                                            .filter((kategoria) =>
+                                                kategoria.nazwa
+                                                    .toLocaleLowerCase("pl")
+                                                    .includes(wyszukiwanaKategoria.toLocaleLowerCase("pl"))
+                                            )
+                                            .sort((a, b) => a.nazwa.localeCompare(b.nazwa, "pl"))
                                             .map((kategoria) => (
                                                 <label
                                                     key={kategoria.id}
@@ -484,6 +532,7 @@ function Kalendarz() {
                                                                     )
                                                                 );
                                                             }
+                                                            setWyszukiwanaKategoria("");
                                                         }}
                                                     />
 

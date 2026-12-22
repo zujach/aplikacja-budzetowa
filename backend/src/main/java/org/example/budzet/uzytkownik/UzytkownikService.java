@@ -83,4 +83,78 @@ public class UzytkownikService {
 
         return uzytkownik.getMotyw();
     }
+
+    public UzytkownikDTO pobierzDaneKonta(Long idUzytkownika) {
+        Uzytkownik uzytkownik = uzytkownikRepository.findById(idUzytkownika)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Nie znaleziono użytkownika.")
+                );
+
+        UzytkownikDTO dto = new UzytkownikDTO();
+        dto.setNazwaUzytkownika(uzytkownik.getNazwaUzytkownika());
+        dto.setEmail(uzytkownik.getEmail());
+        dto.setImie(uzytkownik.getImie());
+        dto.setNazwisko(uzytkownik.getNazwisko());
+
+        return dto;
+    }
+
+    public UzytkownikDTO zmienDaneKonta(
+            Long idUzytkownika,
+            UzytkownikDTO dto
+    ) {
+        Uzytkownik uzytkownik = uzytkownikRepository.findById(idUzytkownika)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Nie znaleziono użytkownika.")
+                );
+
+        if (dto.getNazwaUzytkownika() == null ||
+                dto.getNazwaUzytkownika().trim().isEmpty()) {
+            throw new IllegalArgumentException("Nazwa użytkownika nie może być pusta.");
+        }
+
+        if (dto.getEmail() == null || dto.getEmail().trim().isEmpty()) {
+            throw new IllegalArgumentException("E-mail nie może być pusty.");
+        }
+
+        String nowaNazwa = dto.getNazwaUzytkownika().trim();
+        String nowyEmail = dto.getEmail().trim();
+
+        if (uzytkownikRepository.existsByNazwaUzytkownikaAndIdNot(
+                nowaNazwa, idUzytkownika)) {
+            throw new IllegalArgumentException("Ta nazwa użytkownika jest już zajęta.");
+        }
+
+        if (uzytkownikRepository.existsByEmailAndIdNot(
+                nowyEmail, idUzytkownika)) {
+            throw new IllegalArgumentException("Ten adres e-mail jest już zajęty.");
+        }
+
+        if (dto.getNoweHaslo() != null && !dto.getNoweHaslo().isBlank()) {
+            if (dto.getObecneHaslo() == null ||
+                    !passwordEncoder.matches(
+                            dto.getObecneHaslo(),
+                            uzytkownik.getHaslo()
+                    )) {
+                throw new IllegalArgumentException("Obecne hasło jest nieprawidłowe.");
+            }
+
+            uzytkownik.setHaslo(passwordEncoder.encode(dto.getNoweHaslo()));
+        }
+
+        uzytkownik.setNazwaUzytkownika(nowaNazwa);
+        uzytkownik.setEmail(nowyEmail);
+        uzytkownik.setImie(dto.getImie());
+        uzytkownik.setNazwisko(dto.getNazwisko());
+
+        uzytkownikRepository.save(uzytkownik);
+
+        UzytkownikDTO odpowiedz = new UzytkownikDTO();
+        odpowiedz.setNazwaUzytkownika(uzytkownik.getNazwaUzytkownika());
+        odpowiedz.setEmail(uzytkownik.getEmail());
+        odpowiedz.setImie(uzytkownik.getImie());
+        odpowiedz.setNazwisko(uzytkownik.getNazwisko());
+
+        return odpowiedz;
+    }
 }

@@ -262,8 +262,6 @@ function Statystyki() {
 
     return (
         <div className="strona-statystyk">
-            <h1 className="naglowek-strony">Statystyki</h1>
-
             <section className="karta-statystyk">
                 <div className="naglowek-statystyk">
                     <h2>Podsumowanie finansowe</h2>
@@ -332,16 +330,6 @@ function Statystyki() {
                         <span>Bilans</span>
                         <strong className="wartosc-bilansu">
                             {formatujKwote(bilans)}
-                        </strong>
-                    </div>
-
-                    <div className="kafelek-statystyk">
-                        <span>Stopa oszczędności</span>
-                        <strong className="wartosc-oszczednosci">
-                            {stopaOszczednosci.toLocaleString("pl-PL", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                            })}%
                         </strong>
                     </div>
                 </div>

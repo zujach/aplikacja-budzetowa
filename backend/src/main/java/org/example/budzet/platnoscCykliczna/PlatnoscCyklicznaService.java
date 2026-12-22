@@ -1,20 +1,25 @@
 package org.example.budzet.platnoscCykliczna;
 
+import org.example.budzet.transakcja.TransakcjaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 import java.util.Optional;
 import java.time.LocalDate;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class PlatnoscCyklicznaService {
 
     private final PlatnoscCyklicznaRepository repository;
+    private final TransakcjaRepository transakcjaRepository;
 
     public PlatnoscCyklicznaService(
-            PlatnoscCyklicznaRepository repository
+            PlatnoscCyklicznaRepository repository,
+            TransakcjaRepository transakcjaRepository
     ) {
         this.repository = repository;
+        this.transakcjaRepository = transakcjaRepository;
     }
 
     public List<PlatnoscCykliczna> pobierzWszystkie(Long idUzytkownika) {
@@ -45,6 +50,7 @@ public class PlatnoscCyklicznaService {
         return repository.save(platnosc);
     }
 
+    @Transactional
     public void usun(Long id, Long idUzytkownika) {
         PlatnoscCykliczna platnosc = pobierzPoId(
                 id,
@@ -52,6 +58,8 @@ public class PlatnoscCyklicznaService {
         ).orElseThrow(() ->
                 new IllegalArgumentException("Nie znaleziono płatności")
         );
+
+        transakcjaRepository.odlaczOdPlatnosciCyklicznej(id);
 
         repository.delete(platnosc);
     }

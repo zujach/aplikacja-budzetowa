@@ -156,4 +156,44 @@ public class UzytkownikController {
         return ResponseEntity.ok("Wylogowano pomyślnie.");
     }
 
+    @GetMapping("/dane-konta")
+    public ResponseEntity<?> pobierzDaneKonta(HttpSession sesja) {
+
+        Long idUzytkownika = (Long) sesja.getAttribute("idUzytkownika");
+
+        if (idUzytkownika == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("Brak zalogowanego użytkownika.");
+        }
+
+        try {
+            return ResponseEntity.ok(
+                    uzytkownikService.pobierzDaneKonta(idUzytkownika)
+            );
+        } catch (IllegalArgumentException blad) {
+            return ResponseEntity.badRequest().body(blad.getMessage());
+        }
+    }
+
+    @PutMapping("/dane-konta")
+    public ResponseEntity<?> zmienDaneKonta(
+            @RequestBody UzytkownikDTO dto,
+            HttpSession sesja
+    ) {
+
+        Long idUzytkownika = (Long) sesja.getAttribute("idUzytkownika");
+
+        if (idUzytkownika == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("Brak zalogowanego użytkownika.");
+        }
+
+        try {
+            return ResponseEntity.ok(
+                    uzytkownikService.zmienDaneKonta(idUzytkownika, dto)
+            );
+        } catch (IllegalArgumentException blad) {
+            return ResponseEntity.badRequest().body(blad.getMessage());
+        }
+    }
 }

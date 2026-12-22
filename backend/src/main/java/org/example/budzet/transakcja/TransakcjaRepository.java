@@ -7,6 +7,8 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface TransakcjaRepository
         extends JpaRepository<Transakcja, Long> {
@@ -38,5 +40,15 @@ public interface TransakcjaRepository
     boolean existsByIdOplatyCyklicznejAndDataTransakcji(
             Long idOplatyCyklicznej,
             LocalDate dataTransakcji
+    );
+
+    @Modifying
+    @Query("""
+    UPDATE Transakcja t
+    SET t.idOplatyCyklicznej = null
+    WHERE t.idOplatyCyklicznej = :idOplatyCyklicznej
+""")
+    void odlaczOdPlatnosciCyklicznej(
+            @Param("idOplatyCyklicznej") Long idOplatyCyklicznej
     );
 }

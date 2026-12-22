@@ -58,6 +58,37 @@ public class KategoriaController {
         return ResponseEntity.ok(kategoria);
     }
 
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Kategoria> edytujKategorie(
+            @PathVariable Long id,
+            @RequestBody KategoriaDTO dto,
+            HttpSession sesja
+    ) {
+        Long idUzytkownika =
+                (Long) sesja.getAttribute("idUzytkownika");
+
+        if (idUzytkownika == null) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .build();
+        }
+
+        try {
+            Kategoria kategoria = kategoriaService.edytujKategorie(
+                    idUzytkownika,
+                    id,
+                    dto
+            );
+
+            return ResponseEntity.ok(kategoria);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> usunKategorie(
             @PathVariable Long id,

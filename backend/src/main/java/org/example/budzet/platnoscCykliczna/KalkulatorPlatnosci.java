@@ -1,4 +1,3 @@
-
 package org.example.budzet.platnoscCykliczna;
 
 import java.time.LocalDate;
@@ -15,22 +14,34 @@ public class KalkulatorPlatnosci {
         CzestotliwoscPlatnosci typ =
                 CzestotliwoscPlatnosci.valueOf(czestotliwosc);
 
+        // Jeśli data rozpoczęcia jest dzisiaj lub w przyszłości,
+        // pierwsza płatność przypada właśnie wtedy.
+        if (!dataRozpoczecia.isBefore(aktualnaData)) {
+            return dataRozpoczecia;
+        }
+
         return switch (typ) {
 
             case TYGODNIOWO -> {
                 long tygodnie = ChronoUnit.WEEKS.between(
                         dataRozpoczecia,
                         aktualnaData
-                ) + 1;
+                );
 
-                yield dataRozpoczecia.plusWeeks(tygodnie);
+                LocalDate termin = dataRozpoczecia.plusWeeks(tygodnie);
+
+                if (termin.isBefore(aktualnaData)) {
+                    termin = termin.plusWeeks(1);
+                }
+
+                yield termin;
             }
 
             case MIESIECZNIE -> {
                 long miesiace = ChronoUnit.MONTHS.between(
                         YearMonth.from(dataRozpoczecia),
                         YearMonth.from(aktualnaData)
-                ) + 1;
+                );
 
                 YearMonth docelowy =
                         YearMonth.from(dataRozpoczecia).plusMonths(miesiace);
@@ -40,7 +51,20 @@ public class KalkulatorPlatnosci {
                         docelowy.lengthOfMonth()
                 );
 
-                yield docelowy.atDay(dzien);
+                LocalDate termin = docelowy.atDay(dzien);
+
+                if (termin.isBefore(aktualnaData)) {
+                    docelowy = docelowy.plusMonths(1);
+
+                    dzien = Math.min(
+                            dataRozpoczecia.getDayOfMonth(),
+                            docelowy.lengthOfMonth()
+                    );
+
+                    termin = docelowy.atDay(dzien);
+                }
+
+                yield termin;
             }
 
             case KWARTALNIE -> {
@@ -49,7 +73,7 @@ public class KalkulatorPlatnosci {
                         YearMonth.from(aktualnaData)
                 );
 
-                long kwartaly = miesiace / 3 + 1;
+                long kwartaly = miesiace / 3;
 
                 YearMonth docelowy =
                         YearMonth.from(dataRozpoczecia)
@@ -60,15 +84,28 @@ public class KalkulatorPlatnosci {
                         docelowy.lengthOfMonth()
                 );
 
-                yield docelowy.atDay(dzien);
+                LocalDate termin = docelowy.atDay(dzien);
+
+                if (termin.isBefore(aktualnaData)) {
+                    docelowy = docelowy.plusMonths(3);
+
+                    dzien = Math.min(
+                            dataRozpoczecia.getDayOfMonth(),
+                            docelowy.lengthOfMonth()
+                    );
+
+                    termin = docelowy.atDay(dzien);
+                }
+
+                yield termin;
             }
 
             case ROCZNIE -> {
-                int rokDocelowy =
-                        aktualnaData.getYear() + 1;
+                int lata = aktualnaData.getYear()
+                        - dataRozpoczecia.getYear();
 
                 YearMonth docelowy = YearMonth.of(
-                        rokDocelowy,
+                        dataRozpoczecia.getYear() + lata,
                         dataRozpoczecia.getMonthValue()
                 );
 
@@ -77,7 +114,20 @@ public class KalkulatorPlatnosci {
                         docelowy.lengthOfMonth()
                 );
 
-                yield docelowy.atDay(dzien);
+                LocalDate termin = docelowy.atDay(dzien);
+
+                if (termin.isBefore(aktualnaData)) {
+                    docelowy = docelowy.plusYears(1);
+
+                    dzien = Math.min(
+                            dataRozpoczecia.getDayOfMonth(),
+                            docelowy.lengthOfMonth()
+                    );
+
+                    termin = docelowy.atDay(dzien);
+                }
+
+                yield termin;
             }
         };
     }

@@ -651,3 +651,15 @@
 .okienko-wydatku .przyciski-okienka {
     margin-top: 16px;
 }
+
+.wyszukiwarka-kategorii {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+    border: 1px solid var(--kolor-obramowania-wewnetrznego);
+    border-radius: 7px;
+    background: var(--kolor-pola);
+    color: var(--kolor-tekstu-pola);
+    font-size: 14px;
+}

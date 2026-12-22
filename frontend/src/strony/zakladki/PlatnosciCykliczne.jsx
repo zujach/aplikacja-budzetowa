@@ -6,7 +6,6 @@ function PlatnosciCykliczne() {
     const [platnosci, setPlatnosci] = useState([]);
     const [kategorie, setKategorie] = useState([]);
     const [metodyPlatnosci, setMetodyPlatnosci] = useState([]);
-
     const [pokazFormularz, setPokazFormularz] = useState(false);
     const [nazwa, setNazwa] = useState("");
     const [kwota, setKwota] = useState("");
@@ -15,10 +14,10 @@ function PlatnosciCykliczne() {
     const [czestotliwosc, setCzestotliwosc] = useState("MIESIECZNIE");
     const [dataRozpoczecia, setDataRozpoczecia] = useState("");
     const [dataZakonczenia, setDataZakonczenia] = useState("");
-
     const [blad, setBlad] = useState("");
     const [ladowanie, setLadowanie] = useState(true);
     const [edytowanaPlatnosc, setEdytowanaPlatnosc] = useState(null);
+    const [platnoscDoUsuniecia, setPlatnoscDoUsuniecia] = useState(null);
 
     useEffect(() => {
         pobierzDane();
@@ -142,6 +141,21 @@ function PlatnosciCykliczne() {
         }
     };
 
+    const usunPlatnosc = async (id) => {
+        try {
+            await api.delete(`/platnosci-cykliczne/${id}`);
+
+            setPlatnosci((poprzednie) =>
+                poprzednie.filter((platnosc) => platnosc.id !== id)
+            );
+
+            setPlatnoscDoUsuniecia(null);
+        } catch (blad) {
+            console.error("Błąd podczas usuwania płatności:", blad);
+            alert("Nie udało się usunąć płatności cyklicznej.");
+        }
+    };
+
     const nazwaCzestotliwosci = (wartosc) => {
         const nazwy = {
             TYGODNIOWO: "Co tydzień",
@@ -168,10 +182,7 @@ function PlatnosciCykliczne() {
 
     return (
         <>
-            <h1 className="naglowek-strony">Płatności cykliczne</h1>
-
             <section className="sekcja-panelu">
-
                 <h2>Twoje płatności</h2>
 
                 {platnosci.length === 0 ? (
@@ -197,17 +208,27 @@ function PlatnosciCykliczne() {
                                     </strong>
 
                                     <span>
-                    Następna płatność: {formatujDate(platnosc.nastepnaPlatnosc)}
-                </span>
+                                        Następna płatność: {formatujDate(platnosc.nastepnaPlatnosc)}
+                                    </span>
                                 </div>
 
-                                <button
-                                    type="button"
-                                    className="przycisk-edytuj-platnosc"
-                                    onClick={() => otworzEdycje(platnosc)}
-                                >
-                                    Edytuj
-                                </button>
+                                <div className="przyciski-platnosci">
+                                    <button
+                                        type="button"
+                                        className="przycisk-edytuj-platnosc"
+                                        onClick={() => otworzEdycje(platnosc)}
+                                    >
+                                        Edytuj
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="przycisk-usun-platnosc"
+                                        onClick={() => setPlatnoscDoUsuniecia(platnosc)}
+                                    >
+                                        Usuń
+                                    </button>
+                                </div>
                             </div>
                         ))}
                     </div>
@@ -353,6 +374,43 @@ function PlatnosciCykliczne() {
                                     </button>
                                 </div>
                             </form>
+                        </div>
+                    </div>
+                )}
+                {platnoscDoUsuniecia !== null && (
+                    <div
+                        className="nakladka-potwierdzenia"
+                        onClick={() => setPlatnoscDoUsuniecia(null)}
+                    >
+                        <div
+                            className="okienko-potwierdzenia"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <h2>Usunąć płatność?</h2>
+
+                            <p>
+                                Czy na pewno chcesz usunąć płatność
+                                „{platnoscDoUsuniecia.nazwa}”?
+                                Tej operacji nie można cofnąć.
+                            </p>
+
+                            <div className="przyciski-potwierdzenia">
+                                <button
+                                    type="button"
+                                    className="przycisk-anuluj-usuniecie"
+                                    onClick={() => setPlatnoscDoUsuniecia(null)}
+                                >
+                                    Anuluj
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="przycisk-potwierdz-usuniecie"
+                                    onClick={() => usunPlatnosc(platnoscDoUsuniecia.id)}
+                                >
+                                    Tak, usuń
+                                </button>
+                            </div>
                         </div>
                     </div>
                 )}
