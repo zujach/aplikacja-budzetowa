@@ -74,7 +74,6 @@ function StronaGlowna() {
 
             setBudzet(odpowiedz.data);
             setPokazOkienkoBudzetu(false);
-            setKomunikat("Budżet został zapisany.");
 
         } catch (blad) {
 

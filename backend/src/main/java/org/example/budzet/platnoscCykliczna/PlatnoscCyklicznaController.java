@@ -68,6 +68,9 @@ public class PlatnoscCyklicznaController {
             return ResponseEntity.badRequest().build();
         }
 
+        platnosc.setId(null);
+        platnosc.setCzyAktywne(Boolean.TRUE);
+
         platnosc.setNastepnaPlatnosc(
                 KalkulatorPlatnosci.obliczNastepnaDate(
                         platnosc.getDataRozpoczecia(),

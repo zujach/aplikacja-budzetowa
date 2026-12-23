@@ -3,6 +3,7 @@ package org.example.budzet.platnoscCykliczna;
 import org.example.budzet.transakcja.TransakcjaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.example.budzet.bezpieczenstwo.WeryfikatorWlasnosci;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,13 +14,16 @@ public class PlatnoscCyklicznaService {
 
     private final PlatnoscCyklicznaRepository repository;
     private final TransakcjaRepository transakcjaRepository;
+    private final WeryfikatorWlasnosci weryfikator;
 
     public PlatnoscCyklicznaService(
             PlatnoscCyklicznaRepository repository,
-            TransakcjaRepository transakcjaRepository
+            TransakcjaRepository transakcjaRepository,
+            WeryfikatorWlasnosci weryfikator
     ) {
         this.repository = repository;
         this.transakcjaRepository = transakcjaRepository;
+        this.weryfikator = weryfikator;
     }
 
     public List<PlatnoscCykliczna> pobierzWszystkie(Long idUzytkownika) {
@@ -46,6 +50,14 @@ public class PlatnoscCyklicznaService {
             PlatnoscCykliczna platnosc,
             Long idUzytkownika
     ) {
+        weryfikator.sprawdzKategorie(
+                idUzytkownika,
+                platnosc.getIdKategorii() == null
+                        ? List.of()
+                        : List.of(platnosc.getIdKategorii())
+        );
+        weryfikator.sprawdzMetodePlatnosci(platnosc.getIdMetodyPlatnosci());
+
         platnosc.setIdUzytkownika(idUzytkownika);
         return repository.save(platnosc);
     }

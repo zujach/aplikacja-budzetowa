@@ -13,7 +13,7 @@ public class Uzytkownik {
     @Column(name = "nazwa_uzytkownika", nullable = false, unique = true)
     private String nazwaUzytkownika;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String email;
 
     @Column(nullable = false)

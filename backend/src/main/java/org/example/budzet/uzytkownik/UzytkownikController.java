@@ -1,6 +1,7 @@
 package org.example.budzet.uzytkownik;
 
 import org.springframework.web.bind.annotation.*;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
@@ -54,6 +55,7 @@ public class UzytkownikController {
     @PostMapping("/logowanie")
     public ResponseEntity<String> logowanie(
             @RequestBody UzytkownikDTO dto,
+            HttpServletRequest zadanie,
             HttpSession sesja) {
 
         boolean poprawneDane = uzytkownikService.sprawdzDaneLogowania(
@@ -70,6 +72,8 @@ public class UzytkownikController {
         Uzytkownik uzytkownik = uzytkownikService
                 .znajdzPoNazwieUzytkownika(dto.getNazwaUzytkownika())
                 .orElseThrow();
+
+        zadanie.changeSessionId();
 
         UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken(

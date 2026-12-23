@@ -1,5 +1,7 @@
 package org.example.budzet.uzytkownik;
 
+import org.example.budzet.bezpieczenstwo.BladWalidacjiException;
+import org.example.budzet.bezpieczenstwo.WalidatorDanych;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +31,10 @@ public class UzytkownikService {
 
     public boolean sprawdzDaneLogowania(String nazwaUzytkownika, String haslo) {
 
+        if (nazwaUzytkownika == null || haslo == null) {
+            return false;
+        }
+
         Optional<Uzytkownik> znalezionyUzytkownik =
                 uzytkownikRepository.findByNazwaUzytkownika(nazwaUzytkownika);
 
@@ -44,17 +50,32 @@ public class UzytkownikService {
 
     public Uzytkownik zarejestruj(UzytkownikDTO dto) {
 
-        if (uzytkownikRepository.findByNazwaUzytkownika(dto.getNazwaUzytkownika()).isPresent()) {
-            throw new IllegalArgumentException("Nazwa użytkownika jest już zajęta.");
+        String nazwa = dto.getNazwaUzytkownika() == null
+                ? null : dto.getNazwaUzytkownika().trim();
+        String email = dto.getEmail() == null
+                ? null : dto.getEmail().trim();
+
+        WalidatorDanych.sprawdzNazweUzytkownika(nazwa);
+        WalidatorDanych.sprawdzEmail(email);
+        WalidatorDanych.sprawdzHaslo(dto.getHaslo());
+        WalidatorDanych.sprawdzImieLubNazwisko(dto.getImie(), "Imię", true);
+        WalidatorDanych.sprawdzImieLubNazwisko(dto.getNazwisko(), "Nazwisko", true);
+
+        if (uzytkownikRepository.findByNazwaUzytkownika(nazwa).isPresent()) {
+            throw new BladWalidacjiException("Nazwa użytkownika jest już zajęta.");
+        }
+
+        if (czyEmailZajety(email)) {
+            throw new BladWalidacjiException("Ten adres e-mail jest już zajęty.");
         }
 
         Uzytkownik uzytkownik = new Uzytkownik();
 
-        uzytkownik.setNazwaUzytkownika(dto.getNazwaUzytkownika());
-        uzytkownik.setEmail(dto.getEmail());
+        uzytkownik.setNazwaUzytkownika(nazwa);
+        uzytkownik.setEmail(email);
         uzytkownik.setHaslo(passwordEncoder.encode(dto.getHaslo()));
-        uzytkownik.setImie(dto.getImie());
-        uzytkownik.setNazwisko(dto.getNazwisko());
+        uzytkownik.setImie(dto.getImie().trim());
+        uzytkownik.setNazwisko(dto.getNazwisko().trim());
 
         return uzytkownikRepository.save(uzytkownik);
     }
@@ -120,6 +141,11 @@ public class UzytkownikService {
         String nowaNazwa = dto.getNazwaUzytkownika().trim();
         String nowyEmail = dto.getEmail().trim();
 
+        WalidatorDanych.sprawdzNazweUzytkownika(nowaNazwa);
+        WalidatorDanych.sprawdzEmail(nowyEmail);
+        WalidatorDanych.sprawdzImieLubNazwisko(dto.getImie(), "Imię", false);
+        WalidatorDanych.sprawdzImieLubNazwisko(dto.getNazwisko(), "Nazwisko", false);
+
         if (uzytkownikRepository.existsByNazwaUzytkownikaAndIdNot(
                 nowaNazwa, idUzytkownika)) {
             throw new IllegalArgumentException("Ta nazwa użytkownika jest już zajęta.");
@@ -138,6 +164,7 @@ public class UzytkownikService {
                     )) {
                 throw new IllegalArgumentException("Obecne hasło jest nieprawidłowe.");
             }
+            WalidatorDanych.sprawdzHaslo(dto.getNoweHaslo());
 
             uzytkownik.setHaslo(passwordEncoder.encode(dto.getNoweHaslo()));
         }
